@@ -10,14 +10,14 @@ Welcome to the official documentation for **AHKv2-Lib**, a collection of high-qu
 
 ## Documentation Map
 
-### [Infrastructure Layer](Infrastructure)
+### [[Infrastructure|Infrastructure Layer]]
 The foundation of the library. Includes essential utilities for logging, testing, and system interaction.
-- [Logger](Infrastructure/Logger): High-performance log rotation.
-- [Assert](Infrastructure/Assert): xUnit-style assertions.
-- [TestRunner](Infrastructure/TestRunner): Automated test execution engine.
-- [ServiceLocator](Infrastructure/ServiceLocator): Dependency management.
+- [[Infrastructure/Logger|Logger]]: High-performance log rotation.
+- [[Infrastructure/Assert|Assert]]: xUnit-style assertions.
+- [[Infrastructure/TestRunner|TestRunner]]: Automated test execution engine.
+- [[Infrastructure/ServiceLocator|ServiceLocator]]: Dependency management.
 
-### [Yaml (Coming Soon)](Yaml_Design)
+### [[Yaml_Design|Yaml (Coming Soon)]]
 A robust YAML 1.2.2 parser and serializer.
 
 ## Getting Started

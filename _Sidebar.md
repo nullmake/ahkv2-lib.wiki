@@ -1,10 +1,10 @@
-- [Home](Home)
-- [Infrastructure](Infrastructure)
-  - [Logger](Infrastructure/Logger)
-  - [Assert](Infrastructure/Assert)
-  - [TestRunner](Infrastructure/TestRunner)
-  - [ServiceLocator](Infrastructure/ServiceLocator)
-  - [Ime](Infrastructure/Ime)
-  - [KeyboardHook](Infrastructure/KeyboardHook)
-  - [KeyEvent](Infrastructure/KeyEvent)
-  - [Window](Infrastructure/Window)
+- [[Home]]
+- [[Infrastructure]]
+  - [[Infrastructure/Logger|Logger]]
+  - [[Infrastructure/Assert|Assert]]
+  - [[Infrastructure/TestRunner|TestRunner]]
+  - [[Infrastructure/ServiceLocator|ServiceLocator]]
+  - [[Infrastructure/Ime|Ime]]
+  - [[Infrastructure/KeyboardHook|KeyboardHook]]
+  - [[Infrastructure/KeyEvent|KeyEvent]]
+  - [[Infrastructure/Window|Window]]

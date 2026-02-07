@@ -4,7 +4,7 @@ The Infrastructure layer provides essential utilities and cross-cutting concerns
 
 ## Components
 
-### [Logger](Infrastructure/Logger)
+### [[Infrastructure/Logger|Logger]]
 A high-performance logging utility that buffers messages in memory and flushes them to rotating files.
 - **Key Features**: Automatic file/line capture, log rotation (max files/entries), multiple log levels (Info, Warn, Error).
 - **Usage**:
@@ -13,16 +13,16 @@ A high-performance logging utility that buffers messages in memory and flushes t
   _log.Info("Application started")
   ```
 
-### [Assert](Infrastructure/Assert)
+### [[Infrastructure/Assert|Assert]]
 Provides standardized assertion methods following xUnit patterns for Test-Driven Development.
 - **Methods**: `Equal`, `StrictEqual`, `True`, `False`, `NotEqual`.
 - **Note**: Throws an `Error` object on failure with detailed expected vs actual messages.
 
-### [TestRunner](Infrastructure/TestRunner)
+### [[Infrastructure/TestRunner|TestRunner]]
 The engine responsible for executing unit tests. It automatically discovers methods starting with `Test_` in target classes.
 - **Key Features**: Suite-based reporting, Setup/Teardown support, final summary generation.
 
-### [ServiceLocator](Infrastructure/ServiceLocator)
+### [[Infrastructure/ServiceLocator|ServiceLocator]]
 A centralized registry for managing service instances (e.g., sharing a single Logger instance across the app).
 - **Usage**:
   ```autohotkey
