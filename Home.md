@@ -8,6 +8,14 @@ Welcome to the official documentation for **AHKv2-Lib**, a collection of high-qu
 - **Quality First**: Every public member is covered by unit tests (TDD) and follows SOLID principles.
 - **Portability**: Designed so you can easily pick up specific files and drop them into your project.
 
+## Coding Conventions
+
+To ensure reliability and avoid identifier conflicts in AutoHotkey v2 (which is case-insensitive), we follow these naming rules:
+
+1. **Instance Variables**: Always prefix variables holding class instances with `_` (e.g., `_logger := Logger()`). This prevents overwriting the class reference itself.
+2. **Private Members**: Use the `_` prefix for internal class properties and methods (e.g., `this._internalMethod()`).
+3. **Casing**: Use **PascalCase** for Class names and **camelCase** (or PascalCase) for methods and properties, following AutoHotkey v2 conventions where appropriate.
+
 ## Documentation Map
 
 ### [[Utilities]]
