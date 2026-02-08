@@ -11,14 +11,21 @@ Welcome to the official documentation for **AHKv2-Lib**, a collection of high-qu
 ## Documentation Map
 
 ### [[Utilities]]
-The foundation of the library. Includes essential utilities for logging, testing, and system interaction.
+The foundation of the library, providing essential functions and system interactions.
+
+#### Core Tools
 - [[Logger]]: High-performance log rotation.
 - [[Assert]]: xUnit-style assertions.
 - [[TestRunner]]: Automated test execution engine.
 - [[ServiceLocator]]: Dependency management.
 
+#### System Utilities
+- [[Ime]]: Direct control of IME status.
+- [[KeyboardHook]]: Low-level keyboard event capture.
+- [[KeyEvent]]: Normalized keyboard event data.
+- [[Window]]: Window management helpers.
+
 ### [[Yaml]]
-A robust YAML 1.2.2 parser and serializer.
 A robust YAML 1.2.2 parser and serializer.
 
 ## Getting Started
