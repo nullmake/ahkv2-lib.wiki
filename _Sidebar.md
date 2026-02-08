@@ -8,3 +8,4 @@
   - [[Infrastructure/KeyboardHook|KeyboardHook]]
   - [[Infrastructure/KeyEvent|KeyEvent]]
   - [[Infrastructure/Window|Window]]
+- [[Yaml]]
