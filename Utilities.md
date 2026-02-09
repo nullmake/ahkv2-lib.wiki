@@ -7,6 +7,7 @@ Utilities provide essential functions and cross-cutting concerns that support th
 - [[Logger]]: High-performance logging utility with memory buffering and automatic file rotation.
 - [[Assert]]: Standardized assertion methods following xUnit patterns for TDD.
 - [[TestRunner]]: Engine for executing automated test suites and generating reports.
+- [[TestLogger]]: Specialized logger for unit testing with immediate stdout and file output.
 - [[ServiceLocator]]: Centralized registry for application services and dependency management.
 
 ## System Utilities

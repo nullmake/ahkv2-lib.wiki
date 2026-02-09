@@ -3,6 +3,7 @@
   - [[Logger]]
   - [[Assert]]
   - [[TestRunner]]
+  - [[TestLogger]]
   - [[ServiceLocator]]
   - [[Ime]]
   - [[KeyboardHook]]

@@ -25,6 +25,7 @@ The foundation of the library, providing essential functions and system interact
 - [[Logger]]: High-performance log rotation.
 - [[Assert]]: xUnit-style assertions.
 - [[TestRunner]]: Automated test execution engine.
+- [[TestLogger]]: Real-time logging for unit tests.
 - [[ServiceLocator]]: Dependency management.
 
 #### System Utilities
