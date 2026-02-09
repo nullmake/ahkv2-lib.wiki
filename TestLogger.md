@@ -1,10 +1,10 @@
 # TestLogger Class
 
-A specialized logging utility designed for unit testing, providing real-time output without buffering.
+Real-time logger that writes directly to file and standard output without buffering.
 
 ## Overview
 
-Unlike the standard `Logger` class which buffers messages for performance and only flushes on errors, `TestLogger` is built for visibility during development. It writes every message immediately to both a log file and the standard output (stdout).
+Immediate logging utility specialized for unit testing. It provides real-time visibility by writing directly to standard output and rotating log files, bypassing any memory buffering.
 
 ## Design
 
@@ -17,19 +17,21 @@ By writing to `*` (standard output), this logger allows CLI tools and CI environ
 ## Public Properties and Methods
 
 ### `__New(logDir)`
-- `logDir`: The directory where test logs will be stored. Each session creates a new file named `test_yyyyMMdd_HHmmss.log`.
+Initializes the logger and creates a new log file.
+- `logDir`: Directory to store log files.
 
 ### `Info(message)`
-Writes an informational message to stdout and file.
+Logs an informational message.
 
 ### `Warn(message)`
-Writes a warning message.
+Logs a warning message.
 
 ### `Error(message, err?)`
-Writes an error message. If an `Error` object is provided, it captures the stack trace and error details.
+Logs an error message.
+- `err`: (Optional) Error object to capture stack trace.
 
-### `Flush()`
-This method exists for interface compatibility with the standard `Logger` but performs no action since output is immediate.
+### `Flush(trigger := "")`
+Provided for compatibility with the production Logger interface. Performs no action as output is immediate.
 
 ## Usage Example
 
