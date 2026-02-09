@@ -4,7 +4,7 @@ Real-time logger that writes directly to file and standard output without buffer
 
 ## Overview
 
-Immediate logging utility specialized for unit testing. It provides real-time visibility by writing directly to standard output and rotating log files, bypassing any memory buffering.
+Immediate logging utility specialized for unit testing. It provides real-time visibility by writing directly to standard output and rotating log files, bypassing any memory buffering. It automatically detects if a debugger is attached to optimize output formatting for environments like VSCode.
 
 ## Design
 
@@ -14,10 +14,13 @@ To ensure that developers can see the exact progress of tests, especially during
 ### Integration with CLI
 By writing to `*` (standard output), this logger allows CLI tools and CI environments to capture and display test progress in real-time.
 
+### Debugger Awareness
+Detected once during initialization, the presence of a debugger (via Windows APIs or `/debug` flag) changes the output method to `OutputDebug`. This avoids duplicate newlines in consoles that automatically append them.
+
 ## Public Properties and Methods
 
 ### `__New(logDir)`
-Initializes the logger and creates a new log file.
+Initializes the logger, detects debuggers, and creates a new log file.
 - `logDir`: Directory to store log files.
 
 ### `Info(message)`
