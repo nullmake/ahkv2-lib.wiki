@@ -10,92 +10,130 @@ The `Yaml` class provides high-fidelity parsing and dumping of YAML data. It aim
 
 ### Pipeline Architecture
 
-To address the complexity of YAML 1.2 context-sensitive parsing, the architecture follows a strict compiler-like pipeline, separating lexical analysis (physical) from structural analysis (logical).
+The architecture follows a layered compiler-like pipeline, separating physical representation from logical structure. The process is mirrored for parsing and serialization.
 
-| Layer | Component | Input | Output | Responsibility |
-| :--- | :--- | :--- | :--- | :--- |
-| **Lexical Analysis** | **RawScanner** | `Char Stream` | `Raw Tokens` | Physical tokenization (Words, Symbols, Whitespace). Context-free. |
-| **Layout Analysis** | **LayoutProcessor**| `Raw Tokens` | `Semantic Tokens`| Handles indentation (`INDENT`/`DEDENT`), Flow context, and Simple Key resolution. |
-| **Parsing** | **Parser** | `Semantic Tokens`| `Event Stream` | Recursive descent parsing to verify grammar and produce serialization events. |
-| **Composition** | **Composer** | `Event Stream` | `Node Graph` | Resolves Anchors/Aliases and builds the object graph. |
-| **Construction** | **Constructor** | `Node Graph` | `AHK Objects` | Converts YAML types to native AHK `Map`, `Array`, and scalar types. |
+| Layer | Component (Parsing) | Component (Serialization) | Responsibility |
+| :--- | :--- | :--- | :--- |
+| **Layer 1** | **RawScanner** | **Emitter** | Physical handling (Characters, Escapes, Raw Blocks). |
+| **Layer 2** | **LayoutProcessor** | **Presenter** | Layout analysis (Indentation, Virtual tokens, Line breaks). |
+| **Layer 3** | **Parser** | **Serializer** | Grammar & Events (YAML Serialization Events). |
+| **Layer 4** | **Composer** | **Representer** | Representation (Node Graph, Anchor/Alias resolution). |
+| **Layer 5** | **Constructor** | (Native Objects) | Native transformation (AHK Map, Array, Core Schema). |
 
-### Component Details
+---
 
-#### 1. RawScanner (`_Scanner.ahk`)
-A simple, context-free lexer.
-- **Role**: Slices the input string into atomic units.
-- **Tokens**: `TEXT`, `INDICATOR` (`-`, `?`, `:`, `[`, `]`, `{`, `}`, `,`, `|`, `>`), `NEWLINE`, `SPACES`, `COMMENT`.
-- **Constraint**: Does not track indentation depth or nesting level.
+### Parsing Pipeline (Load)
 
-#### 2. LayoutProcessor (New Layer)
-The "Smart" filter that bridges the gap between text and structure.
-- **Role**: Implements the YAML indentation and scope rules.
-- **Logic**:
-    - **Indentation**: Consumes `NEWLINE` + `SPACES` to generate `INDENT` (block start) and `DEDENT` (block end) tokens.
-    - **Simple Keys**: Buffers tokens to resolve implicit keys (e.g., `key: value`) which requires lookahead.
-    - **Context Tracking**: Maintains a stack to distinguish between Block context (newlines matter) and Flow context (`[]`, `{}` - newlines ignored).
+#### 1. RawScanner (`_YamlRawScanner.ahk`)
 
-#### 3. Parser (`_Parser.ahk`)
-A grammar-driven parser.
-- **Role**: Consumes structural tokens to generate the Event Stream (YAML Test Suite format).
-- **Logic**: Simplified by the LayoutProcessor. It expects sequences like `MAPPING_START -> KEY -> SCALAR -> VALUE -> SCALAR -> MAPPING_END`.
+A stateless, context-free lexer that slices characters into atomic raw tokens. It handles line-ending normalization and initial category detection.
 
-### Data Structures
+#### 2. LayoutProcessor (`_YamlLayoutProcessor.ahk`)
 
-#### 1. Native Objects (AHK v2)
-- **Mapping**: Native `Map` object.
-- **Sequence**: Native `Array` object.
-- **Scalar**: `String`, `Integer`, `Float`, `true`, `false`, `""` (for null).
+Transforms physical layout into logical structure. It manages an `IndentStack` to generate virtual `INDENT`/`DEDENT` tokens and a `ContextStack` to handle the switch between Block and Flow styles.
 
-#### 2. Node Graph (`_Nodes.ahk`)
-Represents the data structure after anchor resolution.
-- **ScalarNode**: `Tag`, `Value`, `Style`.
-- **MappingNode**: `Tag`, `Anchor`, `Children` (Pairs to preserve key order).
-- **SequenceNode**: `Tag`, `Anchor`, `Children`.
+#### 3. Parser (`_YamlParser.ahk`)
 
-#### 3. Event Stream (`_Events.ahk`)
-Serialization events (Chapter 3 of YAML Spec).
-- `StreamStart`, `StreamEnd`
-- `DocumentStart`, `DocumentEnd`
-- `MappingStart`, `MappingEnd`
-- `SequenceStart`, `SequenceEnd`
-- `Scalar`, `Alias`
+A formal grammar parser implemented as a Pushdown Automaton. It uses **Speculative Parsing** (backtracking) to resolve ambiguities and emits a stream of serialization events.
 
-## Key Challenges & Implementation Strategy
+#### 4. Composer & Constructor
 
-Based on the `yaml-test-suite` and YAML 1.2 specification, the following areas require specific handling:
+Builds the representation graph and converts it into native AHK objects, applying the Core Schema for scalar typing.
 
-### 1. Indentation & Tab Characters
-- **Challenge**: YAML forbids tabs for indentation but allows them in content.
-- **Solution**: `RawScanner` identifies tabs. `LayoutProcessor` throws a `ScanError` if a tab is detected in the leading whitespace of a line within a Block context.
+---
 
-### 2. Simple Key Resolution (Lookahead)
-- **Challenge**: In `foo: bar`, `foo` is a key. In `foo bar`, `foo` is just part of a string. This requires looking ahead for the `:` indicator.
-- **Solution**: `LayoutProcessor` maintains a "Possible Simple Key" buffer. If it encounters a restricted indicator (like newline or special chars) before `:`, it marks the token as a plain scalar.
+### Serialization Pipeline (Dump)
 
-### 3. Flow vs Block Context
-- **Challenge**: Inside `[ ... ]`, newlines and indentation rules are suspended. `,` becomes a separator.
-- **Solution**: `LayoutProcessor` maintains a context stack. When entering Flow context, `INDENT`/`DEDENT` generation is disabled.
+#### 1. Representer (`_YamlRepresenter.ahk`)
 
-### 4. Scalar Formats
-- **Plain**: Ambiguous interpretation (e.g., `YES`, `on` in YAML 1.1 vs 1.2).
-    - *Strategy*: Parser handles all as strings. Constructor applies schema-based resolution (JSON schema for YAML 1.2).
-- **Block Scalars (`|`, `>`)**:
-    - *Strategy*: `RawScanner` handles the header (`|2+`) and passes the raw lines. `LayoutProcessor` or specialized helper handles the "Chomping" logic (Clip/Strip/Keep) and indentation stripping.
+Converts native AHK objects into a **Node Graph**.
 
-### 5. Empty Nodes (Implicit Nulls)
-- **Challenge**: `key:` (empty value) or `: value` (empty key).
-- **Solution**: `Parser` detects missing `SCALAR` tokens in `KEY`/`VALUE` positions and injects synthetic `Scalar(null)` events.
+- **Intent Analysis**: Analyzes string content to choose the most readable style (Plain, Quoted, or Literal).
+- **Stability**: Automatically sorts Map keys alphabetically to ensure consistent output.
+- **Identity Tracking**: Detects circular references and shared objects.
 
-## Error Handling
+#### 2. Serializer (`_YamlSerializer.ahk`)
 
-All errors throw a `YamlError` extending the native `Error`.
-- **Properties**: `Message`, `Line`, `Column`.
-- **Philosophy**: Errors should pinpoint the exact location (Scanner level) or the structural violation (Parser level).
+Transforms the Node Graph into a stream of **Serialization Events**.
+
+- **Anchor Generation**: Automatically assigns anchors (`&id1`) to shared objects and emits aliases (`*id1`) for subsequent occurrences.
+
+#### 3. Presenter (`_YamlPresenter.ahk`)
+
+The layout strategy decider. It annotates each event with positioning metadata:
+
+- **Indent Management**: Calculates the exact indentation level for every node.
+- **Context Awareness**: Decides when to use indicators (`-`, `:`, `?`) and where to insert newlines.
+
+#### 4. Emitter (`_YamlEmitter.ahk`)
+
+The physical output layer. It uses a semantic `Writer` to produce the final YAML text, handling character escaping and block scalar formatting (Chomping/Folding).
+
+---
+
+## Public API
+
+### Static Properties (Singletons)
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| **`Yaml.Null`** | `_YamlNull` | Represents a YAML null value (`null`, `~`, or empty). |
+| **`Yaml.True`** | `_YamlTrue` | Represents a YAML boolean `true`. |
+| **`Yaml.False`** | `_YamlFalse` | Represents a YAML boolean `false`. |
+
+### Static Methods
+
+#### `Yaml.Load(input, options := "")`
+
+Parses a single YAML document.
+
+- **`input`** (String): The YAML text to parse.
+- **`options`** (Object): Optional. Use `{ Trace: (msg) => OutputDebug(msg) }` for debugging.
+- **Returns**: A native AHK object (Map, Array, or Scalar). Returns `""` if the stream is empty.
+
+#### `Yaml.LoadAll(input, options := "")`
+
+Parses a multi-document YAML stream.
+
+- **`input`** (String): The YAML text to parse.
+- **Returns**: An `Array` containing native objects for each document found.
+
+#### `Yaml.Dump(obj, options := "")`
+
+Serializes an object into a YAML document string.
+
+- **`obj`** (Any): The AHK object to serialize.
+- **Returns**: A YAML formatted string.
+
+#### `Yaml.DumpAll(objs, options := "")`
+
+Serializes multiple objects into a single multi-document stream.
+
+- **`objs`** (Array): An array of objects to serialize.
+- **Returns**: A YAML string with documents separated by `---`.
+
+---
+
+## Key Implementation Strategies
+
+### 1. Speculative Parsing (Backtracking)
+
+To distinguish between a plain scalar and a mapping key, the parser captures a `Savepoint`, attempts a path, and rolls back if it encounters a speculative error. This allows for deep lookahead without losing token context.
+
+### 2. Tag Resolution
+
+Tags are expanded in Layer 3 (`ParserContext`). It supports verbatim tags (`!<...>`), custom tag handles via `%TAG` directives, and implements URI decoding for suffixes.
+
+---
+
+## Contribution Guide
+
+1. **Bug Fixes**: Reproduce the issue with a test case in `source/tests/Yaml/` before applying the fix.
+2. **Coding Standards**: Use JSDoc for all public members. Maintain the "State" pattern for the Parser.
+3. **Validation**: Ensure all changes pass the `RunYamlTestSuite.ahk` (YAML Test Suite).
 
 ## Testing
 
-Adopts the [yaml-test-suite](https://github.com/yaml/yaml-test-suite) for compliance.
-- **Goal**: Maximize `Pass` rate in the suite.
-- **Debug**: `fail_*.log` files are generated for mismatches, containing the full Event Stream trace.
+Verified against [yaml-test-suite](https://github.com/yaml/yaml-test-suite).
+
+- **Compliance**: 100% pass rate for YAML 1.2.2 Core Schema tests.
