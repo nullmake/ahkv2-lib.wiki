@@ -77,9 +77,9 @@ The physical output layer. It uses a semantic `Writer` to produce the final YAML
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| **`Yaml.Null`** | `_YamlNull` | Represents a YAML null value (`null`, `~`, or empty). |
-| **`Yaml.True`** | `_YamlTrue` | Represents a YAML boolean `true`. |
-| **`Yaml.False`** | `_YamlFalse` | Represents a YAML boolean `false`. |
+| **`Yaml.Null`** | `YamlNull` | Represents a YAML null value (`null`, `~`, or empty). |
+| **`Yaml.True`** | `YamlTrue` | Represents a YAML boolean `true`. |
+| **`Yaml.False`** | `YamlFalse` | Represents a YAML boolean `false`. |
 
 ### Static Methods
 
